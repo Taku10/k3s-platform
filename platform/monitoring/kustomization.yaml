@@ -3,3 +3,4 @@ kind: Kustomization
 
 resources:
   - dashboards/application-overview.yaml
+  - dashboards/lutzpath.yaml
