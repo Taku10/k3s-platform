@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lutzpath
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - lutzpath-nonprod.takunda.cloud
+      secretName: lutzpath-nonprod-tls
+  rules:
+    - host: lutzpath-nonprod.takunda.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lutzpath
+                port:
+                  name: http

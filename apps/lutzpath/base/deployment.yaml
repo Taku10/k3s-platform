@@ -28,7 +28,7 @@ spec:
       initContainers:
         - name: prepare-state
           image: localhost/lutzpath/userservice
-          imagePullPolicy: Never
+          imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-ec", "umask 077; mkdir -p /state/users /state/jobs /state/reminders /state/resumes/documents /state/keys"]
           securityContext: &restricted
             allowPrivilegeEscalation: false
@@ -44,7 +44,7 @@ spec:
       containers:
         - name: frontend
           image: localhost/lutzpath/frontend
-          imagePullPolicy: Never
+          imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 101
             runAsGroup: 101
@@ -69,7 +69,7 @@ spec:
             - {name: proxy, mountPath: /etc/nginx/conf.d, readOnly: true}
         - name: users
           image: localhost/lutzpath/userservice
-          imagePullPolicy: Never
+          imagePullPolicy: IfNotPresent
           securityContext: *restricted
           ports:
             - {name: users, containerPort: 5001}
@@ -98,7 +98,7 @@ spec:
             - {name: users-tmp, mountPath: /tmp}
         - name: jobs
           image: localhost/lutzpath/jobapplicationservice
-          imagePullPolicy: Never
+          imagePullPolicy: IfNotPresent
           securityContext: *restricted
           ports:
             - {name: jobs, containerPort: 5002}
@@ -129,7 +129,7 @@ spec:
             - {name: jobs-tmp, mountPath: /tmp}
         - name: reminders
           image: localhost/lutzpath/reminderservice
-          imagePullPolicy: Never
+          imagePullPolicy: IfNotPresent
           securityContext: *restricted
           ports:
             - {name: reminders, containerPort: 5003}
@@ -159,7 +159,7 @@ spec:
             - {name: reminders-tmp, mountPath: /tmp}
         - name: resumes
           image: localhost/lutzpath/resumeservice
-          imagePullPolicy: Never
+          imagePullPolicy: IfNotPresent
           securityContext: *restricted
           ports:
             - {name: resumes, containerPort: 5004}

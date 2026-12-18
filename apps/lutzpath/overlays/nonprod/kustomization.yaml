@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: nonprod
 resources:
   - ../../base
+  - ingress.yaml
 labels:
   - pairs:
       app.kubernetes.io/instance: lutzpath-nonprod

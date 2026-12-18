@@ -27,3 +27,7 @@ spec:
       kind: Deployment
     - group: networking.k8s.io
       kind: NetworkPolicy
+    - group: networking.k8s.io
+      kind: Ingress
+    - group: batch
+      kind: CronJob
