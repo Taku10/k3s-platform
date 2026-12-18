@@ -24,9 +24,19 @@ spec:
     server: https://kubernetes.default.svc
     namespace: argocd
 
+  # Preserve the image overrides managed by the LutzPath Kargo stage.
+  ignoreDifferences:
+    - group: argoproj.io
+      kind: Application
+      name: lutzpath-nonprod
+      namespace: argocd
+      jsonPointers:
+        - /spec/source/kustomize
+
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
       - ApplyOutOfSyncOnly=true
+      - RespectIgnoreDifferences=true

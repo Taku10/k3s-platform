@@ -1,0 +1,15 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: lutzpath
+  namespace: lutzpath
+spec:
+  freightCreationPolicy: Automatic
+  subscriptions:
+    - image:
+        repoURL: ghcr.io/taku10/lutzpath-frontend
+        imageSelectionStrategy: NewestBuild
+        allowTagsRegexes:
+          - "^[0-9a-f]{40}$"
+        discoveryLimit: 5
+        cacheByTag: true

@@ -5,3 +5,4 @@ resources:
   - kargo.yaml
   - fairshare-pipeline.yaml
   - portfolio-pipeline.yaml
+  - lutzpath-pipeline.yaml

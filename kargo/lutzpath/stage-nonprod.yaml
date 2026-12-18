@@ -1,0 +1,40 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: nonprod
+  namespace: lutzpath
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: lutzpath
+      sources:
+        direct: true
+  promotionTemplate:
+    spec:
+      steps:
+        - uses: argocd-update
+          config:
+            apps:
+              - name: lutzpath-nonprod
+                sources:
+                  - repoURL: https://github.com/Taku10/k3s-platform.git
+                    updateTargetRevision: false
+                    kustomize:
+                      # CI publishes the frontend tag only after all API pushes succeed.
+                      images:
+                        - repoURL: localhost/lutzpath/frontend
+                          newName: ghcr.io/taku10/lutzpath-frontend
+                          tag: &sha ${{ imageFrom("ghcr.io/taku10/lutzpath-frontend").Tag }}
+                        - repoURL: localhost/lutzpath/userservice
+                          newName: ghcr.io/taku10/lutzpath-userservice
+                          tag: *sha
+                        - repoURL: localhost/lutzpath/jobapplicationservice
+                          newName: ghcr.io/taku10/lutzpath-jobapplicationservice
+                          tag: *sha
+                        - repoURL: localhost/lutzpath/reminderservice
+                          newName: ghcr.io/taku10/lutzpath-reminderservice
+                          tag: *sha
+                        - repoURL: localhost/lutzpath/resumeservice
+                          newName: ghcr.io/taku10/lutzpath-resumeservice
+                          tag: *sha

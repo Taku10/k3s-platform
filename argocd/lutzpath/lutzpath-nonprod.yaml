@@ -3,6 +3,8 @@ kind: Application
 metadata:
   name: lutzpath-nonprod
   namespace: argocd
+  annotations:
+    kargo.akuity.io/authorized-stage: lutzpath:nonprod
   labels:
     app.kubernetes.io/name: lutzpath
     app.kubernetes.io/instance: lutzpath-nonprod

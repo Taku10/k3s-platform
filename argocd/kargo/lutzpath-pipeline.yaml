@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: lutzpath-delivery
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    app.kubernetes.io/name: lutzpath-delivery
+    app.kubernetes.io/part-of: lutzpath
+    platform.takunda.cloud/category: platform
+spec:
+  project: platform
+
+  source:
+    repoURL: https://github.com/Taku10/k3s-platform.git
+    targetRevision: main
+    path: kargo/lutzpath
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: lutzpath
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
