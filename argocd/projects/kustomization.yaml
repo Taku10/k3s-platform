@@ -5,4 +5,5 @@ resources:
   - fairshare.yaml
   - portfolio.yaml
   - fruitku.yaml
+  - lutzpath.yaml
   - platform.yaml

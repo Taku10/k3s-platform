@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: lutzpath
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  labels:
+    app.kubernetes.io/name: lutzpath
+    app.kubernetes.io/part-of: k3s-platform
+    platform.takunda.cloud/category: workload
+spec:
+  description: LutzPath nonproduction workspace
+  sourceRepos:
+    - https://github.com/Taku10/k3s-platform.git
+  destinations:
+    - namespace: nonprod
+      server: https://kubernetes.default.svc
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: PersistentVolumeClaim
+    - group: apps
+      kind: Deployment
+    - group: networking.k8s.io
+      kind: NetworkPolicy

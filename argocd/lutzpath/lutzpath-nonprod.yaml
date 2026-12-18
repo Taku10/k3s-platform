@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: lutzpath-nonprod
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: lutzpath
+    app.kubernetes.io/instance: lutzpath-nonprod
+    app.kubernetes.io/part-of: lutzpath
+    platform.takunda.cloud/environment: nonprod
+    platform.takunda.cloud/category: workload
+spec:
+  project: lutzpath
+  source:
+    repoURL: https://github.com/Taku10/k3s-platform.git
+    targetRevision: main
+    path: apps/lutzpath/overlays/nonprod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: nonprod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ApplyOutOfSyncOnly=true
