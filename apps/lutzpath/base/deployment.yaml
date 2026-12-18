@@ -1,0 +1,208 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lutzpath
+spec:
+  # SQLite and the import worker require a single writer during upgrades.
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lutzpath
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: lutzpath
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1654
+        runAsGroup: 1654
+        fsGroup: 1654
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: prepare-state
+          image: localhost/lutzpath/userservice
+          imagePullPolicy: Never
+          command: ["/bin/sh", "-ec", "umask 077; mkdir -p /state/users /state/jobs /state/reminders /state/resumes/documents /state/keys"]
+          securityContext: &restricted
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+          volumeMounts:
+            - name: state
+              mountPath: /state
+      containers:
+        - name: frontend
+          image: localhost/lutzpath/frontend
+          imagePullPolicy: Never
+          securityContext:
+            runAsUser: 101
+            runAsGroup: 101
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /index.html, port: http}
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /index.html, port: http}
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests: {cpu: 15m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 96Mi}
+          volumeMounts:
+            - {name: nginx-tmp, mountPath: /tmp}
+            - {name: proxy, mountPath: /etc/nginx/conf.d, readOnly: true}
+        - name: users
+          image: localhost/lutzpath/userservice
+          imagePullPolicy: Never
+          securityContext: *restricted
+          ports:
+            - {name: users, containerPort: 5001}
+          env:
+            - {name: ASPNETCORE_HTTP_PORTS, value: "5001"}
+            - {name: SessionKeys, value: /keys}
+            - {name: ConnectionStrings__DefaultConnection, value: "Data Source=/data/users.db"}
+          startupProbe:
+            httpGet: {path: /health, port: users}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: {path: /health, port: users}
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /health, port: users}
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {cpu: 400m, memory: 256Mi}
+          volumeMounts:
+            - {name: state, mountPath: /keys, subPath: keys}
+            - {name: state, mountPath: /data, subPath: users}
+            - {name: users-tmp, mountPath: /tmp}
+        - name: jobs
+          image: localhost/lutzpath/jobapplicationservice
+          imagePullPolicy: Never
+          securityContext: *restricted
+          ports:
+            - {name: jobs, containerPort: 5002}
+          env:
+            - {name: ASPNETCORE_HTTP_PORTS, value: "5002"}
+            - {name: SessionKeys, value: /keys}
+            - {name: ConnectionStrings__DefaultConnection, value: "Data Source=/data/jobapplications.db"}
+            - {name: Discovery__Enabled, value: "true"}
+            - {name: Services__UserService, value: "http://127.0.0.1:5001/"}
+          startupProbe:
+            httpGet: {path: /health, port: jobs}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: {path: /health, port: jobs}
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /health, port: jobs}
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 192Mi}
+            limits: {cpu: 750m, memory: 640Mi}
+          volumeMounts:
+            - {name: state, mountPath: /keys, subPath: keys}
+            - {name: state, mountPath: /data, subPath: jobs}
+            - {name: jobs-tmp, mountPath: /tmp}
+        - name: reminders
+          image: localhost/lutzpath/reminderservice
+          imagePullPolicy: Never
+          securityContext: *restricted
+          ports:
+            - {name: reminders, containerPort: 5003}
+          env:
+            - {name: ASPNETCORE_HTTP_PORTS, value: "5003"}
+            - {name: SessionKeys, value: /keys}
+            - {name: ConnectionStrings__DefaultConnection, value: "Data Source=/data/reminders.db"}
+            - {name: Services__JobApplicationService, value: "http://127.0.0.1:5002/"}
+          startupProbe:
+            httpGet: {path: /health, port: reminders}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: {path: /health, port: reminders}
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /health, port: reminders}
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {cpu: 400m, memory: 192Mi}
+          volumeMounts:
+            - {name: state, mountPath: /keys, subPath: keys}
+            - {name: state, mountPath: /data, subPath: reminders}
+            - {name: reminders-tmp, mountPath: /tmp}
+        - name: resumes
+          image: localhost/lutzpath/resumeservice
+          imagePullPolicy: Never
+          securityContext: *restricted
+          ports:
+            - {name: resumes, containerPort: 5004}
+          env:
+            - {name: ASPNETCORE_HTTP_PORTS, value: "5004"}
+            - {name: SessionKeys, value: /keys}
+            - {name: ConnectionStrings__DefaultConnection, value: "Data Source=/data/resumes.db"}
+            - {name: Services__UserService, value: "http://127.0.0.1:5001/"}
+            - {name: Services__JobApplicationService, value: "http://127.0.0.1:5002/"}
+            - {name: Storage__Path, value: "/data/documents"}
+          startupProbe:
+            httpGet: {path: /health, port: resumes}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: {path: /health, port: resumes}
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /health, port: resumes}
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {cpu: 400m, memory: 320Mi}
+          volumeMounts:
+            - {name: state, mountPath: /keys, subPath: keys}
+            - {name: state, mountPath: /data, subPath: resumes}
+            - {name: resumes-tmp, mountPath: /tmp}
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: lutzpath-state
+        - name: proxy
+          configMap:
+            name: lutzpath-proxy
+        - name: nginx-tmp
+          emptyDir: {sizeLimit: 128Mi}
+        - name: users-tmp
+          emptyDir: {sizeLimit: 128Mi}
+        - name: jobs-tmp
+          emptyDir: {sizeLimit: 128Mi}
+        - name: reminders-tmp
+          emptyDir: {sizeLimit: 128Mi}
+        - name: resumes-tmp
+          emptyDir: {sizeLimit: 128Mi}

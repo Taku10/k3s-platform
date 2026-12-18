@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - deployment.yaml
+  - service.yaml
+  - storage.yaml
+  - network-policy.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: lutzpath
+      app.kubernetes.io/part-of: lutzpath
+    includeSelectors: true
+
+configMapGenerator:
+  - name: lutzpath-proxy
+    files:
+      - default.conf=nginx.conf

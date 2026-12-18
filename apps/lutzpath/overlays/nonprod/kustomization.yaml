@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: nonprod
+resources:
+  - ../../base
+labels:
+  - pairs:
+      app.kubernetes.io/instance: lutzpath-nonprod
+      platform.takunda.cloud/environment: nonprod
+    includeTemplates: true
+images:
+  - name: localhost/lutzpath/frontend
+    newTag: &revision "c78c605d7379919985d8b9d98acd7c64950820e1"
+  - name: localhost/lutzpath/userservice
+    newTag: *revision
+  - name: localhost/lutzpath/jobapplicationservice
+    newTag: *revision
+  - name: localhost/lutzpath/reminderservice
+    newTag: *revision
+  - name: localhost/lutzpath/resumeservice
+    newTag: *revision
