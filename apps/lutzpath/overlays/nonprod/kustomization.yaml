@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: nonprod
 resources:
   - ../../base
+  - ../../backup
   - ingress.yaml
 labels:
   - pairs:

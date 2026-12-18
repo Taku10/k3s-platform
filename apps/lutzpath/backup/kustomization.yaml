@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - storage.yaml
+  - cronjob.yaml
+  - network-policy.yaml
+configMapGenerator:
+  - name: lutzpath-backup-script
+    files: [backup.py]
