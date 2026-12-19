@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rabbit-shop-prod
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: rabbit-shop
+    app.kubernetes.io/instance: rabbit-shop-prod
+    app.kubernetes.io/part-of: rabbit-shop
+    platform.takunda.cloud/environment: prod
+    platform.takunda.cloud/category: workload
+spec:
+  project: rabbit-shop
+  source:
+    repoURL: https://github.com/Taku10/k3s-platform.git
+    targetRevision: main
+    path: apps/rabbit-shop/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - ApplyOutOfSyncOnly=true

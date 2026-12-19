@@ -1,0 +1,14 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rabbit-shop
+spec:
+  template:
+    spec:
+      containers:
+      - name: rabbit-shop
+        env:
+        - name: PUBLIC_ORIGIN
+          value: https://rabbit-nonprod.takunda.cloud
+        - name: ACCEPT_ORDERS
+          value: 'false'
