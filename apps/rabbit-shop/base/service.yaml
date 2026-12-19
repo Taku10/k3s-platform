@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbit-shop
+  labels:
+    app.kubernetes.io/name: rabbit-shop
+    app.kubernetes.io/component: web
+    app.kubernetes.io/part-of: rabbit-shop
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: rabbit-shop
+    app.kubernetes.io/component: web
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+    protocol: TCP
