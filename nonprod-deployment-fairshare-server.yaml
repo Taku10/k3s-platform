@@ -24,7 +24,7 @@ spec:
             secretKeyRef:
               key: MONGO_URI
               name: fairshare-secrets
-        image: ghcr.io/taku10/fairshare-server:0024fb9
+        image: ghcr.io/taku10/fairshare-server:6eafdfc
         imagePullPolicy: Always
         name: fairshare-server
         ports:
