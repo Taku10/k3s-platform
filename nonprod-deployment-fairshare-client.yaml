@@ -17,7 +17,7 @@ spec:
       - envFrom:
         - configMapRef:
             name: fairshare-client-config-8c8bhb64ht
-        image: ghcr.io/taku10/fairshare-client:0024fb9
+        image: ghcr.io/taku10/fairshare-client:6eafdfc
         imagePullPolicy: Always
         name: fairshare-client
         ports:
