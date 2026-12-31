@@ -28,7 +28,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-      - image: ghcr.io/taku10/takunda-profile:bd1e7218eaa12958716c3e6da79b03faf9af191a
+      - image: ghcr.io/taku10/takunda-profile:77cae96e530d46c714b7a38af316884809d9e465
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
