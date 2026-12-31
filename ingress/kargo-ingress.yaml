@@ -1,0 +1,42 @@
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: kargo-api
+  namespace: kargo
+spec:
+  # Kargo's self-signed API certificate has localhost as its only DNS SAN.
+  serverName: localhost
+  rootCAs:
+    - secret: kargo-api-cert
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: kargo-tls
+  namespace: kargo
+spec:
+  secretName: kargo-tls
+  dnsNames:
+    - kargo.takunda.cloud
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: kargo
+  namespace: kargo
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`kargo.takunda.cloud`)
+      kind: Rule
+      services:
+        - name: kargo-api
+          port: 443
+          scheme: https
+          serversTransport: kargo-api
+  tls:
+    secretName: kargo-tls

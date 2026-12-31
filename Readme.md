@@ -149,6 +149,21 @@ Application Pod
 
 TLS certificates are managed by cert-manager.
 
+### Kargo dashboard
+
+Open [Kargo](https://kargo.takunda.cloud) and sign in with your existing Kargo credentials.
+The DNS A record for `kargo` must point to the Traefik public IP.
+To restore the route after installing Kargo, run
+
+```bash
+kubectl apply -f ingress/kargo-ingress.yaml
+kubectl -n kargo wait --for=condition=Ready certificate/kargo-tls --timeout=5m
+curl -fsS https://kargo.takunda.cloud/ | grep '<title>Kargo</title>'
+```
+
+Traefik uses the Let's Encrypt certificate for browsers and validates the upstream
+API against the CA in `kargo-api-cert`. The route only forwards to `kargo-api`.
+
 ## Documentation
 
 - [Argo CD project and label conventions](docs/argocd-conventions.md)

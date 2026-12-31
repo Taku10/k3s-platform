@@ -91,7 +91,7 @@ kubectl get warehouses,stages -n fairshare
 
 The FairShare Argo CD Applications will report a missing `stage/nonprod` or `stage/prod` branch until each environment receives its first promotion. That is expected.
 
-For local-only dashboard access:
+Sign in at [Kargo](https://kargo.takunda.cloud). For local access while troubleshooting DNS or TLS, run
 
 ```bash
 kubectl port-forward -n kargo service/kargo-api 8080:443
