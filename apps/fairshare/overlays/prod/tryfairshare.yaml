@@ -1,0 +1,37 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: fairshare-canonical
+spec:
+  redirectRegex:
+    regex: '^https://www\.tryfairshare\.com/(.*)$'
+    replacement: 'https://tryfairshare.com/${1}'
+    permanent: true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tryfairshare
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.middlewares: prod-fairshare-canonical@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - tryfairshare.com
+        - www.tryfairshare.com
+      secretName: tryfairshare-tls
+  rules:
+    - host: tryfairshare.com
+      http: &client
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: fairshare-client
+                port:
+                  number: 80
+    - host: www.tryfairshare.com
+      http: *client

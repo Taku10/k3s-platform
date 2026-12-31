@@ -6,6 +6,7 @@ namespace: prod
 resources:
   - ../../base
   - ingress.yaml
+  - tryfairshare.yaml
   
 configMapGenerator:
   - name: fairshare-client-config
