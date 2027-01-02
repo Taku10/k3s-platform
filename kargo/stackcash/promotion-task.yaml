@@ -1,0 +1,62 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: PromotionTask
+metadata:
+  name: promote-stackcash
+  namespace: stackcash
+spec:
+  vars:
+    - name: gitopsRepo
+      value: https://github.com/Taku10/k3s-platform.git
+    - name: image
+      value: ghcr.io/taku10/stackcash
+  steps:
+    - uses: git-clone
+      config:
+        repoURL: ${{ vars.gitopsRepo }}
+        checkout:
+          - commit: ${{ commitFrom(vars.gitopsRepo).ID }}
+            path: ./src
+          - branch: stage/stackcash/${{ ctx.stage }}
+            create: true
+            path: ./out
+    - uses: git-clear
+      config:
+        path: ./out
+    - uses: kustomize-set-image
+      config:
+        path: ./src/apps/stackcash/overlays/${{ ctx.stage }}
+        images:
+          - image: ${{ vars.image }}
+            digest: ${{ imageFrom(vars.image).Digest }}
+    - uses: kustomize-build
+      config:
+        path: ./src/apps/stackcash/overlays/${{ ctx.stage }}
+        outPath: ./out
+    - uses: git-commit
+      as: commit
+      config:
+        path: ./out
+        message: Deploy StackCash ${{ imageFrom(vars.image).Tag }} with platform ${{ commitFrom(vars.gitopsRepo).ID }} to ${{ ctx.stage }}
+    - uses: git-push
+      config:
+        path: ./out
+    - uses: argocd-update
+      config:
+        apps:
+          - name: stackcash-${{ ctx.stage }}
+            sources:
+              - repoURL: ${{ vars.gitopsRepo }}
+                desiredRevision: ${{ task.outputs.commit.commit }}
+    - uses: http
+      retry:
+        timeout: 5m
+        errorThreshold: 12
+      config:
+        method: GET
+        url: "${{ ctx.stage == 'nonprod' ? 'https://stackcash-nonprod.takunda.cloud/readyz' : 'https://stackcash.takunda.cloud/readyz' }}"
+        pollInterval: 10s
+        successExpression: >-
+          response.status == 200 &&
+          response.body.status == 'ready' &&
+          response.body.environment == '${{ ctx.stage }}' &&
+          response.body.revision == '${{ imageFrom(vars.image).Tag }}'

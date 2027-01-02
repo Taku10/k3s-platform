@@ -1,0 +1,24 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: stackcash
+  namespace: stackcash
+spec:
+  interval: 1m0s
+  freightCreationPolicy: Automatic
+  subscriptions:
+    - image:
+        repoURL: ghcr.io/taku10/stackcash
+        imageSelectionStrategy: NewestBuild
+        allowTagsRegexes:
+          - "^[0-9a-f]{40}$"
+        discoveryLimit: 5
+        cacheByTag: true
+        strictSemvers: true
+    # Carry the reviewed manifests with the image, including on rollback.
+    - git:
+        repoURL: https://github.com/Taku10/k3s-platform.git
+        branch: main
+        includePaths:
+          - apps/stackcash
+        discoveryLimit: 1
