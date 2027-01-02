@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: stackcash-prod
+  namespace: argocd
+  annotations:
+    kargo.akuity.io/authorized-stage: stackcash:prod
+  labels:
+    app.kubernetes.io/name: stackcash
+    app.kubernetes.io/instance: stackcash-prod
+    app.kubernetes.io/part-of: stackcash
+    platform.takunda.cloud/environment: prod
+    platform.takunda.cloud/category: workload
+spec:
+  project: stackcash
+  source:
+    repoURL: https://github.com/Taku10/k3s-platform.git
+    targetRevision: stage/stackcash/prod
+    path: .
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

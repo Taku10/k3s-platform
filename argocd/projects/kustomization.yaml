@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - fairshare.yaml
   - portfolio.yaml
+  - stackcash.yaml
   - fruitku.yaml
   - platform.yaml
   - rabbit-shop.yaml
